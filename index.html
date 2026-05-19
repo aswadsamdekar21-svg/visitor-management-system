@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visitor Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-icon">
+          <i class="fa-solid fa-building-shield"></i>
+        </span>
+        <div>
+          <p>GateFlow</p>
+          <span>Visitor Suite</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <a class="nav-link active" href="#dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="#register">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Register Visitor</span>
+        </a>
+        <a class="nav-link" href="#records">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>Visitor Records</span>
+        </a>
+        <a class="nav-link" href="#reports">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Reports</span>
+        </a>
+        <a class="nav-link" href="#settings">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+          <strong>Secure Access</strong>
+          <span>Frontend preview</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <main class="main-content">
+      <!-- Top navigation bar -->
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuToggle" type="button" aria-label="Open sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="page-title">
+          <span>Visitor Management System</span>
+          <h1>Dashboard Overview</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            <i class="fa-solid fa-moon"></i>
+            <span>Dark</span>
+          </button>
+
+          <button class="icon-button" type="button" aria-label="Notifications">
+            <i class="fa-regular fa-bell"></i>
+          </button>
+
+          <div class="profile-chip" aria-label="Current user">
+            <span>AD</span>
+            <div>
+              <strong>Admin Desk</strong>
+              <small>Security Team</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero-panel" id="dashboard">
+        <div>
+          <span class="eyebrow">Today at a glance</span>
+          <h2>Manage visitors with a clean, secure front desk experience.</h2>
+          <p>Track check-ins, approvals, and daily movement from one responsive interface.</p>
+        </div>
+        <button class="primary-button" type="button">
+          <i class="fa-solid fa-plus"></i>
+          New Visitor
+        </button>
+      </section>
+
+      <!-- Dashboard summary cards -->
+      <section class="stats-grid" aria-label="Dashboard statistics">
+        <article class="stat-card">
+          <div class="stat-icon blue">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <span>Total Visitors</span>
+            <strong id="totalVisitorsCount">0</strong>
+            <p>All-time entries</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon green">
+            <i class="fa-solid fa-right-to-bracket"></i>
+          </div>
+          <div>
+            <span>Checked In</span>
+            <strong id="checkedInCount">0</strong>
+            <p>Currently on site</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon slate">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </div>
+          <div>
+            <span>Checked Out</span>
+            <strong id="checkedOutCount">0</strong>
+            <p>Completed today</p>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon amber">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <span>Pending Visitors</span>
+            <strong id="pendingVisitorsCount">0</strong>
+            <p>Awaiting approval</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Placeholder sections for future features -->
+      <section class="content-grid">
+        <article class="glass-panel section-placeholder registration-panel" id="register">
+          <div class="section-heading">
+            <div>
+              <span>Registration</span>
+              <h3>Register Visitor</h3>
+            </div>
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+
+          <form class="visitor-form" id="visitorForm" novalidate>
+            <div class="form-meta">
+              <div class="meta-card">
+                <span>Visitor ID</span>
+                <strong id="visitorIdPreview">VMS-000001</strong>
+              </div>
+              <div class="meta-card">
+                <span>Check-in Time</span>
+                <strong id="checkInPreview">Generating...</strong>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fullName">Visitor Full Name <span>*</span></label>
+                <input id="fullName" name="fullName" type="text" placeholder="Enter full name" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="mobileNumber">Mobile Number <span>*</span></label>
+                <input id="mobileNumber" name="mobileNumber" type="tel" placeholder="10 digit mobile number" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="emailAddress">Email Address <span>*</span></label>
+                <input id="emailAddress" name="emailAddress" type="email" placeholder="visitor@example.com" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="companyName">Company Name <span>*</span></label>
+                <input id="companyName" name="companyName" type="text" placeholder="Company or organization" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="personToMeet">Person To Meet <span>*</span></label>
+                <input id="personToMeet" name="personToMeet" type="text" placeholder="Host name" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="department">Department <span>*</span></label>
+                <input id="department" name="department" type="text" placeholder="Department name" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="purposeOfVisit">Purpose of Visit <span>*</span></label>
+                <input id="purposeOfVisit" name="purposeOfVisit" type="text" placeholder="Meeting, interview, delivery" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="idProofType">ID Proof Type <span>*</span></label>
+                <select id="idProofType" name="idProofType" required>
+                  <option value="">Select ID proof</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="Voter ID">Voter ID</option>
+                  <option value="Company ID">Company ID</option>
+                </select>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="idNumber">ID Number <span>*</span></label>
+                <input id="idNumber" name="idNumber" type="text" placeholder="Enter ID number" required>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="vehicleNumber">Vehicle Number</label>
+                <input id="vehicleNumber" name="vehicleNumber" type="text" placeholder="Optional vehicle number">
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="visitorPhoto">Visitor Photo Upload</label>
+                <input id="visitorPhoto" name="visitorPhoto" type="file" accept="image/*">
+                <small class="helper-text">JPG, PNG, or WEBP image.</small>
+                <small class="error-message"></small>
+              </div>
+
+              <div class="form-group full-field">
+                <label for="remarks">Remarks</label>
+                <textarea id="remarks" name="remarks" rows="4" placeholder="Add any special instructions or notes"></textarea>
+                <small class="error-message"></small>
+              </div>
+            </div>
+
+            <div class="form-alert" id="formAlert" role="status" aria-live="polite"></div>
+
+            <div class="form-actions">
+              <button class="secondary-button" type="reset">
+                <i class="fa-solid fa-rotate-left"></i>
+                Reset
+              </button>
+              <button class="save-button" type="submit">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Visitor
+              </button>
+            </div>
+          </form>
+        </article>
+
+        <article class="glass-panel section-placeholder records-panel" id="records">
+          <div class="section-heading">
+            <div>
+              <span>Records</span>
+              <h3>Visitor Records</h3>
+            </div>
+            <i class="fa-solid fa-clipboard-list"></i>
+          </div>
+
+          <div class="records-toolbar">
+            <label class="search-control" for="recordsSearch">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="recordsSearch" type="search" placeholder="Search visitors, mobile, company, host">
+            </label>
+
+            <div class="filter-group">
+              <label for="statusFilter">Status</label>
+              <select id="statusFilter">
+                <option value="all">All Status</option>
+                <option value="Checked In">Checked In</option>
+                <option value="Checked Out">Checked Out</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="dateFilter">Date</label>
+              <input id="dateFilter" type="date">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th>Visitor ID</th>
+                  <th>Visitor Name</th>
+                  <th>Mobile</th>
+                  <th>Company</th>
+                  <th>Person To Meet</th>
+                  <th>Check-in Time</th>
+                  <th>Check-out Time</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="visitorTableBody">
+                <tr>
+                  <td colspan="10" class="empty-table">No visitors saved yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="recordsSummary">Showing 0 visitors</span>
+            <div class="pagination-controls">
+              <button class="table-button" id="prevPage" type="button">
+                <i class="fa-solid fa-chevron-left"></i>
+                Prev
+              </button>
+              <span id="pageIndicator">Page 1 of 1</span>
+              <button class="table-button" id="nextPage" type="button">
+                Next
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-panel section-placeholder" id="reports">
+          <div class="section-heading">
+            <div>
+              <span>Insights</span>
+              <h3>Reports</h3>
+            </div>
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <p>Placeholder area for visitor analytics, time-based summaries, and export controls.</p>
+        </article>
+
+        <article class="glass-panel section-placeholder" id="settings">
+          <div class="section-heading">
+            <div>
+              <span>Preferences</span>
+              <h3>Settings</h3>
+            </div>
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <p>Placeholder area for user preferences, approval rules, badges, and security settings.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="visitorModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <span id="modalEyebrow">Visitor</span>
+          <h3 id="modalTitle">Visitor Details</h3>
+        </div>
+        <button class="icon-button" id="modalClose" type="button" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
