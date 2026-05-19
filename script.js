@@ -166,6 +166,7 @@ async function handleVisitorSubmit(event) {
       clearValidation();
       initializeRegistrationMeta();
       updateDashboardCounts();
+      renderDashboardCharts();
       resetRecordsView();
       showAlert(`Visitor saved successfully. Generated ID: ${visitor.visitorId}`, "success");
     }, 0);
@@ -1090,3 +1091,420 @@ function escapeHtml(value) {
 function escapeAttribute(value) {
   return escapeHtml(value);
 }
+// Dashboard Charts
+
+const dailyChart = document.getElementById('dailyChart');
+
+if (dailyChart) {
+    new Chart(dailyChart, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Visitors',
+                data: getStoredVisitors().slice(-7).map((_, index) => index + 1),
+                borderWidth: 3,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+
+const weeklyChart = document.getElementById('weeklyChart');
+
+if (weeklyChart) {
+    new Chart(weeklyChart, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Weekly Visitors',
+                data: [
+    getStoredVisitors().length,
+    getStoredVisitors().length + 1,
+    getStoredVisitors().length + 2,
+    getStoredVisitors().length + 3
+],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+
+const statusChart = document.getElementById('statusChart');
+
+if (statusChart) {
+    new Chart(statusChart, {
+        type: 'doughnut',
+        data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+                data: [
+    getStoredVisitors().filter(v => v.status === 'Checked In').length,
+    getStoredVisitors().filter(v => v.status === 'Pending').length,
+    getStoredVisitors().filter(v => v.status === 'Checked Out').length
+]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+const exportCsvBtn = document.getElementById("exportCsvBtn");
+const printReportBtn = document.getElementById("printReportBtn");
+
+if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", exportVisitorsToCSV);
+}
+
+if (printReportBtn) {
+    printReportBtn.addEventListener("click", printVisitorReport);
+}
+
+function exportVisitorsToCSV() {
+    const visitors = getStoredVisitors();
+
+    if (!visitors.length) {
+        alert("No visitor records found.");
+        return;
+    }
+
+    const headers = [
+        "Visitor ID",
+        "Name",
+        "Mobile",
+        "Company",
+        "Person To Meet",
+        "Check-In",
+        "Status"
+    ];
+
+    const rows = visitors.map(visitor => [
+        visitor.visitorId,
+        visitor.fullName,
+        visitor.mobileNumber,
+        visitor.company,
+        visitor.personToMeet,
+        visitor.checkInTime,
+        visitor.status
+    ]);
+
+    let csvContent =
+        headers.join(",") + "\n" +
+        rows.map(row => row.join(",")).join("\n");
+
+    const blob = new Blob([csvContent], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = "visitor-records.csv";
+
+    link.click();
+}
+function printVisitorReport() {
+
+  /* ── STEP 1: Locate the source table ── */
+  const sourceTable = document.querySelector('.records-table');
+  if (!sourceTable) {
+    alert('Error: Visitor records table (.records-table) not found.');
+    return;
+  }
+
+  /* ── STEP 2: Deep clone — original table is NEVER modified ── */
+  const clonedTable = sourceTable.cloneNode(true);
+
+  /* ── STEP 3: Detect & remove the "Actions" column by header text ──
+     Scans all <th> cells, finds the one matching "actions"
+     (case-insensitive), records its index, then removes that
+     exact index from EVERY row in the table (thead + tbody). */
+  const headerCells = clonedTable.querySelectorAll('thead tr th');
+  let actionsColIndex = -1;
+
+  headerCells.forEach((th, idx) => {
+    if (th.textContent.trim().toLowerCase() === 'actions') {
+      actionsColIndex = idx;
+    }
+  });
+
+  if (actionsColIndex !== -1) {
+    clonedTable.querySelectorAll('tr').forEach(row => {
+      const cells = row.children;          // live HTMLCollection
+      if (cells[actionsColIndex]) {
+        cells[actionsColIndex].remove();
+      }
+    });
+  }
+
+  /* ── STEP 4: Strip all interactive / non-printable elements ──
+     Replaces each element with its plain text content (if any)
+     so badge text (e.g. "Checked Out") is preserved as a
+     text node — without any surrounding <button> or <svg>. */
+  const nonPrintable = clonedTable.querySelectorAll(
+    'button, a, svg, input, select, textarea, img'
+  );
+  nonPrintable.forEach(el => {
+    const text = el.innerText || el.textContent || '';
+    if (text.trim()) {
+      el.replaceWith(document.createTextNode(text.trim()));
+    } else {
+      el.remove();
+    }
+  });
+
+  /* ── STEP 5: Serialise cleaned clone → HTML string ── */
+  const cleanTableHTML = clonedTable.outerHTML;
+
+  /* ── STEP 6: Timestamp ── */
+  const now     = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  const timeStr = now.toLocaleTimeString('en-IN', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+
+  /* ── STEP 7: Full print document ── */
+  const printDocument = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Visitor Records Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffffff; color: #1a1a1a; padding: 18px 24px;
+    }
+    .report-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding-bottom: 14px; border-bottom: 3px solid #1e3a5f; margin-bottom: 6px;
+    }
+    .org-block h1 { font-size: 19px; font-weight: 800; color: #1e3a5f; }
+    .org-block p  { font-size: 11px; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .meta-block   { text-align: right; font-size: 11px; color: #475569; line-height: 1.8; }
+    .meta-block strong { display: block; font-size: 15px; font-weight: 800; color: #1e3a5f; margin-bottom: 2px; }
+    .report-subtitle {
+      font-size: 10.5px; color: #94a3b8; letter-spacing: .6px;
+      text-transform: uppercase; margin: 8px 0 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .records-table,
+.records-table table,
+.records-table tbody,
+.records-table thead,
+.records-table tr,
+.records-table td,
+.records-table th {
+  width: auto !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  table-layout: auto !important;
+  word-break: break-word !important;
+  white-space: normal !important;
+}
+
+.records-table {
+  display: block !important;
+}
+
+table {
+  page-break-inside: auto;
+}
+
+tr {
+  page-break-inside: avoid;
+  page-break-after: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tfoot {
+  display: table-footer-group;
+}
+    thead tr { background: #1e3a5f; color: #ffffff; }
+    thead th {
+      padding: 9px 11px; text-align: left; font-weight: 700;
+      font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase;
+      border: 1px solid #15304f;
+    }
+    tbody td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: middle; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; border: 1px solid transparent;
+    }
+    .badge.out  { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .badge.in   { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .badge.pend { background: #fef9c3; color: #854d0e; border-color: #fde68a; }
+    .report-footer {
+      margin-top: 8px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8;
+    }
+    /* Safety net — hide any remaining interactive elements */
+    button, a, input, select, textarea, svg { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="report-header">
+    <div class="org-block">
+      <h1>${settings.companyName || 'SD Geotesting Solutions & Consultants Pvt. Ltd.'}</h1>
+      <p>Geotechnical &amp; Agricultural Soil Testing Laboratory<br>Amravati, Maharashtra</p>
+    </div>
+    <div class="meta-block">
+      <strong>Visitor Records Report</strong>
+      <span>${dateStr}</span>
+      <span>Generated: ${timeStr}</span>
+    </div>
+  </div>
+  <p class="report-subtitle">Daily Visitor Log — Confidential · Internal Use Only</p>
+
+  ${cleanTableHTML}
+
+  <div class="report-footer">
+    <span>SD Geotesting Solutions &amp; Consultants Pvt. Ltd. — LMS Auto-Generated Report</span>
+    <span>Printed: ${dateStr}, ${timeStr}</span>
+  </div>
+</body>
+</html>`;
+
+  /* ── STEP 8: Open popup ── */
+  const popup = window.open(
+    '', '_blank',
+    'width=1000,height=700,scrollbars=yes,resizable=yes,toolbar=no,menubar=no,location=no,status=no'
+  );
+  if (!popup) {
+    alert('Popup blocked!\nPlease allow popups for this site and try again.');
+    return;
+  }
+
+  /* ── STEP 9: Write → Print → Auto-close ── */
+  popup.document.open();
+  popup.document.write(printDocument);
+  popup.document.close();
+
+  const triggerPrint = () => {
+    popup.focus();
+    popup.print();
+    popup.onafterprint = () => popup.close();
+  };
+
+  popup.onload = triggerPrint;
+  if (popup.document.readyState === 'complete') triggerPrint(); // Chrome fallback
+}
+
+const settings = JSON.parse(localStorage.getItem("gateflow_settings")) || {};
+
+function saveSettings() {
+
+  const companyName = document.getElementById("companyName").value;
+  const companyAddress = document.getElementById("companyAddress").value;
+  const securityOfficer = document.getElementById("securityOfficer").value;
+  const companyPhone = document.getElementById("companyPhone").value;
+  const themeColor = document.getElementById("themeColor").value;
+  const darkMode = document.getElementById("themeToggle").checked;
+
+  const updatedSettings = {
+    companyName,
+    companyAddress,
+    securityOfficer,
+    companyPhone,
+    themeColor,
+    darkMode,
+    logo: settings.logo || ""
+  };
+
+  localStorage.setItem(
+    "gateflow_settings",
+    JSON.stringify(updatedSettings)
+  );
+
+  applySettings();
+
+  alert("Settings saved successfully!");
+}
+
+function applySettings() {
+
+  const saved = JSON.parse(
+    localStorage.getItem("gateflow_settings")
+  );
+
+  if (!saved) return;
+
+  document.getElementById("companyName").value =
+    saved.companyName || "";
+
+  document.getElementById("companyAddress").value =
+    saved.companyAddress || "";
+
+  document.getElementById("securityOfficer").value =
+    saved.securityOfficer || "";
+
+  document.getElementById("companyPhone").value =
+    saved.companyPhone || "";
+
+  document.getElementById("themeColor").value =
+    saved.themeColor || "#2563eb";
+
+  document.getElementById("themeToggle").checked =
+    saved.darkMode || false;
+
+  if (saved.logo) {
+    document.getElementById("logoPreview").src = saved.logo;
+  }
+
+  document.documentElement.style.setProperty(
+    "--primary-color",
+    saved.themeColor || "#2563eb"
+  );
+
+  if (saved.darkMode) {
+    document.body.classList.add("light-mode");
+  } else {
+    document.body.classList.remove("light-mode");
+  }
+}
+
+document
+  .getElementById("companyLogo")
+  .addEventListener("change", function (e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+
+      document.getElementById("logoPreview").src =
+        event.target.result;
+
+      const saved =
+        JSON.parse(localStorage.getItem("gateflow_settings")) || {};
+
+      saved.logo = event.target.result;
+
+      localStorage.setItem(
+        "gateflow_settings",
+        JSON.stringify(saved)
+      );
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+applySettings();

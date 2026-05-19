@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -101,6 +102,7 @@
           New Visitor
         </button>
       </section>
+      
 
       <!-- Dashboard summary cards -->
       <section class="stats-grid" aria-label="Dashboard statistics">
@@ -148,7 +150,24 @@
           </div>
         </article>
       </section>
+<section class="charts-container">
 
+    <div class="chart-card">
+        <h3>Daily Visitors</h3>
+        <canvas id="dailyChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Weekly Visitors</h3>
+        <canvas id="weeklyChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Visitor Status</h3>
+        <canvas id="statusChart"></canvas>
+    </div>
+
+</section>
       <!-- Placeholder sections for future features -->
       <section class="content-grid">
         <article class="glass-panel section-placeholder registration-panel" id="register">
@@ -274,6 +293,17 @@
             <div>
               <span>Records</span>
               <h3>Visitor Records</h3>
+              <div class="export-buttons">
+    <button id="exportCsvBtn" class="export-btn">
+        <i class="fa-solid fa-file-csv"></i>
+        Export CSV
+    </button>
+
+    <button id="printReportBtn" class="export-btn">
+        <i class="fa-solid fa-print"></i>
+        Print Report
+    </button>
+</div>
             </div>
             <i class="fa-solid fa-clipboard-list"></i>
           </div>
@@ -359,7 +389,51 @@
             </div>
             <i class="fa-solid fa-sliders"></i>
           </div>
-          <p>Placeholder area for user preferences, approval rules, badges, and security settings.</p>
+          <div class="settings-container">
+
+  <div class="settings-card">
+    <h3>Company Settings</h3>
+
+    <div class="settings-grid">
+
+      <div class="form-group">
+        <label>Company Name</label>
+        <input type="text" id="companyName" placeholder="Enter company name">
+      </div>
+
+      <div class="form-group">
+        <label>Company Address</label>
+        <textarea id="companyAddress" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Security Officer</label>
+        <input type="text" id="securityOfficer">
+      </div>
+
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="text" id="companyPhone">
+      </div>
+
+      <div class="form-group">
+        <label>Company Logo</label>
+        <input type="file" id="companyLogo" accept="image/*">
+      </div>
+
+      <div class="logo-preview">
+        <img id="logoPreview" src="" alt="Logo Preview">
+      </div>
+
+    </div>
+
+    <button class="save-settings-btn" onclick="saveSettings()">
+      Save Settings
+    </button>
+
+  </div>
+
+</div>
         </article>
       </section>
     </main>
@@ -381,6 +455,7 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
