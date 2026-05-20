@@ -166,6 +166,7 @@ async function handleVisitorSubmit(event) {
       clearValidation();
       initializeRegistrationMeta();
       updateDashboardCounts();
+      updateReportsSection();
       renderDashboardCharts();
       resetRecordsView();
       showAlert(`Visitor saved successfully. Generated ID: ${visitor.visitorId}`, "success");
@@ -760,6 +761,7 @@ function handleEditSubmit(event, visitorId) {
 
   saveVisitors(visitors);
   updateDashboardCounts();
+  updateReportsSection();
   renderVisitorRecords();
   closeModal();
 }
@@ -856,6 +858,7 @@ function checkOutVisitor(visitorId) {
 
   saveVisitors(visitors);
   updateDashboardCounts();
+  updateReportsSection();
   renderVisitorRecords();
 }
 
@@ -874,6 +877,7 @@ function deleteVisitor(visitorId) {
 
   saveVisitors(getStoredVisitors().filter((item) => item.visitorId !== visitorId));
   updateDashboardCounts();
+  updateReportsSection();
   renderVisitorRecords();
 }
 
@@ -1413,8 +1417,8 @@ function saveSettings() {
   const companyAddress = document.getElementById("companyAddress").value;
   const securityOfficer = document.getElementById("securityOfficer").value;
   const companyPhone = document.getElementById("companyPhone").value;
-  const themeColor = document.getElementById("themeColor").value;
-  const darkMode = document.getElementById("themeToggle").checked;
+const themeColor = document.getElementById("themeColor")?.value || "";
+const darkMode = document.getElementById("themeToggle")?.checked || false;
 
   const updatedSettings = {
     companyName,
@@ -1433,7 +1437,7 @@ function saveSettings() {
 
   applySettings();
 
-  alert("Settings saved successfully!");
+  showToast("✅ Settings saved successfully!");
 }
 
 function applySettings() {
@@ -1456,11 +1460,15 @@ function applySettings() {
   document.getElementById("companyPhone").value =
     saved.companyPhone || "";
 
-  document.getElementById("themeColor").value =
-    saved.themeColor || "#2563eb";
+const themeColorElement = document.getElementById("themeColor");
+if (themeColorElement) {
+    themeColorElement.value = saved.themeColor;
+}
 
-  document.getElementById("themeToggle").checked =
-    saved.darkMode || false;
+const themeToggleElement = document.getElementById("themeToggle");
+if (themeToggleElement) {
+    themeToggleElement.checked = saved.darkMode;
+}
 
   if (saved.logo) {
     document.getElementById("logoPreview").src = saved.logo;
@@ -1508,3 +1516,115 @@ document
   });
 
 applySettings();
+function updateReportsSection() {
+
+  const visitors = getStoredVisitors();
+
+  const checkedIn = visitors.filter(
+    v => v.status === "Checked In"
+  ).length;
+
+  const checkedOut = visitors.filter(
+    v => v.status === "Checked Out"
+  ).length;
+
+  const pending = visitors.filter(
+    v => v.status === "Pending"
+  ).length;
+
+  document.getElementById("reportTotalVisitors").textContent =
+    visitors.length;
+
+  document.getElementById("reportCheckedIn").textContent =
+    checkedIn;
+
+  document.getElementById("reportCheckedOut").textContent =
+    checkedOut;
+
+  document.getElementById("reportPending").textContent =
+    pending;
+
+  const reportTableBody =
+    document.getElementById("reportTableBody");
+
+  if (!reportTableBody) return;
+
+  if (visitors.length === 0) {
+    reportTableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="empty-table">
+          No report data available.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const grouped = {};
+
+  visitors.forEach(visitor => {
+
+    const date =
+      new Date(visitor.checkInTime)
+      .toLocaleDateString();
+
+    if (!grouped[date]) {
+
+      grouped[date] = {
+        total: 0,
+        checkedIn: 0,
+        checkedOut: 0
+      };
+
+    }
+
+    grouped[date].total++;
+
+    if (visitor.status === "Checked In") {
+      grouped[date].checkedIn++;
+    }
+
+    if (visitor.status === "Checked Out") {
+      grouped[date].checkedOut++;
+    }
+
+  });
+
+  reportTableBody.innerHTML = Object.entries(grouped)
+    .map(([date, data]) => `
+      <tr>
+        <td>${date}</td>
+        <td>${data.total}</td>
+        <td>${data.checkedIn}</td>
+        <td>${data.checkedOut}</td>
+      </tr>
+    `)
+    .join("");
+}
+function showToast(message) {
+    const existingToast = document.querySelector(".custom-toast");
+
+    if (existingToast) {
+        existingToast.remove();
+    }
+
+    const toast = document.createElement("div");
+    toast.className = "custom-toast";
+    toast.innerHTML = `
+        <span>${message}</span>
+    `;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add("show");
+    }, 100);
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+
+        setTimeout(() => {
+            toast.remove();
+        }, 400);
+    }, 3000);
+}

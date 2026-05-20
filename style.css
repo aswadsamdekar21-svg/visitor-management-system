@@ -42,6 +42,7 @@ html {
 }
 
 body {
+  font-size: 17px;
   min-height: 100vh;
   margin: 0;
   color: var(--text);
@@ -191,19 +192,16 @@ a {
 }
 
 .topbar {
-  position: sticky;
-  top: 16px;
-  z-index: 20;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: 76px;
-  margin-bottom: 24px;
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(18px);
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 76px;
+    margin-bottom: 24px;
+    padding: 14px 16px;
+    background: #07111f;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
 }
 
 .page-title {
@@ -309,7 +307,9 @@ body.dark-mode .theme-toggle {
 
 .hero-panel {
   /* Main dashboard introduction panel */
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
+  align-items: center;
   gap: 24px;
   margin-bottom: 22px;
   padding: 28px;
@@ -324,10 +324,15 @@ body.dark-mode .theme-toggle {
 }
 
 .hero-panel h2 {
-  max-width: 720px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  padding-right: 40px;
   margin-top: 8px;
   font-size: clamp(1.55rem, 3vw, 2.6rem);
   line-height: 1.08;
+  white-space: nowrap;
 }
 
 .hero-panel p {
@@ -338,6 +343,7 @@ body.dark-mode .theme-toggle {
 
 .hero-panel .eyebrow {
   color: rgba(255, 255, 255, 0.78);
+  text-align: center;
 }
 
 .primary-button {
@@ -469,7 +475,34 @@ body.dark-mode .theme-toggle {
 }
 
 .registration-panel {
-  grid-column: 1 / -1;
+    padding: 38px;
+    min-height: 950px;
+    grid-column: 1 / -1;
+}
+
+.registration-panel h3 {
+    font-size: 2rem;
+}
+
+.registration-panel label {
+    font-size: 0.95rem;
+}
+
+.registration-panel input,
+.registration-panel select,
+.registration-panel textarea {
+    font-size: 1rem;
+    min-height: 52px;
+    padding: 12px 14px;
+}
+
+.registration-panel textarea {
+    min-height: 140px;
+}
+
+.registration-panel button {
+    font-size: 1rem;
+    padding: 14px 22px;
 }
 
 .records-panel {
@@ -774,8 +807,8 @@ body.dark-mode .theme-toggle {
 }
 
 .status-checked-out {
-  color: #475569;
-  background: rgba(100, 116, 139, 0.16);
+color: #a855f7;
+background: rgba(168, 85, 247, 0.16);
 }
 
 .status-pending {
@@ -813,7 +846,8 @@ body.dark-mode .theme-toggle {
 }
 
 .action-button.checkout {
-  color: #047857;
+  color: #f97316;
+    border-color: #f97316;
 }
 
 .action-button.pass {
@@ -1713,4 +1747,78 @@ body {
   align-items: center;
   gap: 14px;
   margin-bottom: 20px;
+}
+.reports-panel {
+  grid-column: 1 / -1;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.report-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.report-card h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.report-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 2rem;
+  color: var(--primary);
+}
+
+.report-card p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.report-table-wrapper {
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .reports-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.custom-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: linear-gradient(135deg, #2563eb, #14b8a6);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    z-index: 9999;
+
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+    transition: all 0.35s ease;
+}
+
+.custom-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
 }
