@@ -1,3 +1,157 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyA-WISg8Bx64kGJP6FuO-YLbW-wmKdSM7w",
+  authDomain: "visitor-management-syste-fc244.firebaseapp.com",
+  projectId: "visitor-management-syste-fc244",
+  storageBucket: "visitor-management-syste-fc244.firebasestorage.app",
+  messagingSenderId: "1090076668716",
+  appId: "1:1090076668716:web:4b03211db0716097a9b289"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const loginPage = document.getElementById("loginPage");
+const appLayout = document.getElementById("appLayout");
+const loginBtn = document.getElementById("loginBtn");
+const forgotPassword = document.getElementById("forgotPassword");
+const togglePassword = document.getElementById("togglePassword");
+const loginPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const logoutBtn = document.getElementById("logoutBtn");
+
+const camera = document.getElementById("camera");
+const capturedPhoto = document.getElementById("capturedPhoto");
+const snapshotCanvas = document.getElementById("snapshotCanvas");
+
+const openCameraModal = document.getElementById("openCameraModal");
+const cameraModal = document.getElementById("cameraModal");
+const closeCameraModal = document.getElementById("closeCameraModal");
+
+openCameraModal.addEventListener("click", async () => {
+
+    cameraModal.style.display = "flex";
+
+    capturedPhoto.src = "";
+
+capturedPhoto.style.display = "none";
+
+document.getElementById("usePhotoBtn").style.display = "none";
+
+document.getElementById("resetPhotoBtn").style.display = "none";
+
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        camera.srcObject = stream;
+
+        await camera.play();
+
+        window.cameraStream = stream;
+
+    } catch (error) {
+
+        console.error("Camera Error:", error);
+
+        alert("Unable to access camera");
+
+    }
+
+});
+
+closeCameraModal.addEventListener("click", () => {
+
+    cameraModal.style.display = "none";
+
+    if (window.cameraStream) {
+
+        window.cameraStream
+        .getTracks()
+        .forEach(track => track.stop());
+
+    }
+
+});
+const captureBtn = document.getElementById("captureBtn");
+
+let cameraStream = null;
+
+loginBtn.addEventListener("click", () => {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+            loginPage.style.display = "none";
+            appLayout.style.display = "flex";
+        })
+        .catch((error) => {
+            loginError.textContent = error.message;
+        });
+});
+
+forgotPassword.addEventListener("click", () => {
+
+    const email = document.getElementById("loginEmail").value;
+
+    if (!email) {
+        loginError.textContent = "Please enter your email first.";
+        return;
+    }
+
+    auth.sendPasswordResetEmail(email)
+        .then(() => {
+            loginError.style.color = "#4ade80";
+            loginError.textContent = "Password reset email sent successfully!";
+        })
+        .catch((error) => {
+            loginError.style.color = "#ff6b6b";
+            loginError.textContent = error.message;
+        });
+});
+
+togglePassword.addEventListener("click", () => {
+
+    const isPassword =
+        loginPassword.getAttribute("type") === "password";
+
+    loginPassword.setAttribute(
+        "type",
+        isPassword ? "text" : "password"
+    );
+
+    togglePassword.classList.toggle("fa-eye");
+    togglePassword.classList.toggle("fa-eye-slash");
+});
+
+auth.onAuthStateChanged((user) => {
+    if (user) {
+        loginPage.style.display = "none";
+        appLayout.style.display = "flex";
+    } else {
+        loginPage.style.display = "flex";
+        appLayout.style.display = "none";
+    }
+});
+
+logoutBtn.addEventListener("click", () => {
+    auth.signOut()
+        .then(() => {
+            loginPage.style.display = "flex";
+            appLayout.style.display = "none";
+        })
+        .catch((error) => {
+            alert(error.message);
+        });
+});
+
 const body = document.body;
 const menuToggle = document.getElementById("menuToggle");
 const overlay = document.getElementById("overlay");
@@ -158,6 +312,7 @@ async function handleVisitorSubmit(event) {
 
     visitors.push(visitor);
     saveVisitors(visitors);
+    await db.collection("visitors").add(visitor);
     window.localStorage.setItem(visitorCounterKey, String(getVisitorNumber(currentVisitorId)));
 
     visitorForm.reset();
@@ -534,33 +689,52 @@ function openPassModal(visitorId) {
   modalTitle.textContent = "Printable Visitor Pass";
   modalBody.innerHTML = `
     <div class="pass-preview-shell">
+      <style>
+        /* Ensure pass info rows (Person To Meet / Check-in Time) stay on one line */
+        .pass-info dl > div{ display:flex; justify-content:space-between; gap:10px; align-items:center; }
+        .pass-info dl dt{ margin:0; color:#6b7280; font-size:12px; white-space:nowrap; }
+        .pass-info dl dd{ margin:0; font-weight:700; text-align:right; }
+        /* ID row - single line and consistent font sizes */
+        .pass-info .id-row{ display:flex; justify-content:space-between; gap:10px; align-items:center; }
+        .pass-info .id-row span, .pass-info dl dt{ font-size:12px; color:#6b7280; }
+        .pass-info .id-row strong, .pass-info dl dd{ font-size:12px; font-weight:700; }
+
+        /* Header / logo styles */
+        .pass-header{ padding:8px 12px; display:flex; align-items:center; justify-content:center; }
+        .pass-logo{ display:flex; flex-direction:column; align-items:center; width:100%; }
+        .company-logo{ width:36px; height:36px; object-fit:contain; display:block; flex:0 0 36px; margin-bottom:4px; }
+        .company-meta{ display:flex; flex-direction:column; flex:1; text-align:center; margin:0 auto; }
+        .company-name{ font-size:12px; font-weight:800; white-space:normal; line-height:1.05; overflow:visible; }
+        .company-sub{ font-size:11px; color:rgba(255,255,255,0.95); display:block; text-align:center; margin-top:2px; }
+
+        /* Name row: label left, name right, prevent wrap */
+                .name-label{ font-size:12px; color:#6b7280; }
+        .visitor-name{ font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      </style>
       <article class="print-pass-card" id="printPassCard">
         <header class="pass-header">
           <div class="pass-logo">
-            <span><i class="fa-solid fa-building-shield"></i></span>
-            <div>
-              <strong>GateFlow</strong>
-              <small>Visitor Pass</small>
+            <img src="${escapeAttribute(settings.logo || '')}" alt="company logo" class="company-logo">
+            <div class="company-meta">
+              <strong class="company-name">${settings.companyName || 'SD GEOTESTING SOLUTIONS & CONSULTANTS PVT LTD.'}</strong>
+              <small class="company-sub">Visitor Pass</small>
             </div>
-          </div>
-          <div class="pass-status">
-            ${createStatusBadge(visitor.status || "Checked In")}
           </div>
         </header>
 
         <section class="pass-body">
           <div class="pass-photo">
-            ${visitor.visitorPhoto?.dataUrl ? `
-              <img src="${escapeAttribute(visitor.visitorPhoto.dataUrl)}" alt="${escapeAttribute(visitor.fullName)} photo">
-            ` : `
-              <div class="pass-initials">${escapeHtml(getInitials(visitor.fullName))}</div>
-            `}
-          </div>
-
-          <div class="pass-info">
-            <span>Visitor ID</span>
-            <strong>${escapeHtml(visitor.visitorId)}</strong>
-            <h4>${escapeHtml(visitor.fullName)}</h4>
+            <img 
+    src="${escapeAttribute(visitor.visitorPhoto?.dataUrl || '')}" 
+    alt="${escapeAttribute(visitor.fullName)} photo"
+>
+</div>
+                      <div class="pass-info">
+            <div class="id-row">
+              <span>Visitor ID</span>
+              <strong>${escapeHtml(visitor.visitorId)}</strong>
+            </div>
+            <h4 class="name-row"><span class="name-label">Name - </span><strong class="visitor-name">${escapeHtml(visitor.fullName)}</strong></h4>
             <dl>
               <div>
                 <dt>Person To Meet</dt>
@@ -632,10 +806,7 @@ function renderPassQrCode(visitorId) {
   });
 }
 
-function printVisitorPass() {
-  body.classList.add("printing-pass");
-  window.print();
-}
+
 
 function openEditModal(visitorId) {
   const visitor = findVisitor(visitorId);
@@ -1448,17 +1619,25 @@ function applySettings() {
 
   if (!saved) return;
 
-  document.getElementById("companyName").value =
-    saved.companyName || "";
+  const companyNameElement = document.getElementById("companyName");
+if (companyNameElement) {
+    companyNameElement.value = saved.companyName || "";
+}
 
-  document.getElementById("companyAddress").value =
-    saved.companyAddress || "";
+const companyAddressElement = document.getElementById("companyAddress");
+if (companyAddressElement) {
+    companyAddressElement.value = saved.companyAddress || "";
+}
 
-  document.getElementById("securityOfficer").value =
-    saved.securityOfficer || "";
+const securityOfficerElement = document.getElementById("securityOfficer");
+if (securityOfficerElement) {
+    securityOfficerElement.value = saved.securityOfficer || "";
+}
 
-  document.getElementById("companyPhone").value =
-    saved.companyPhone || "";
+const companyPhoneElement = document.getElementById("companyPhone");
+if (companyPhoneElement) {
+    companyPhoneElement.value = saved.companyPhone || "";
+}
 
 const themeColorElement = document.getElementById("themeColor");
 if (themeColorElement) {
@@ -1470,9 +1649,11 @@ if (themeToggleElement) {
     themeToggleElement.checked = saved.darkMode;
 }
 
-  if (saved.logo) {
-    document.getElementById("logoPreview").src = saved.logo;
-  }
+ const logoPreviewElement = document.getElementById("logoPreview");
+
+if (saved.logo && logoPreviewElement) {
+    logoPreviewElement.src = saved.logo;
+}
 
   document.documentElement.style.setProperty(
     "--primary-color",
@@ -1486,9 +1667,11 @@ if (themeToggleElement) {
   }
 }
 
-document
-  .getElementById("companyLogo")
-  .addEventListener("change", function (e) {
+const companyLogoInput = document.getElementById("companyLogo");
+
+if (companyLogoInput) {
+
+    companyLogoInput.addEventListener("change", function (e) {
 
     const file = e.target.files[0];
 
@@ -1514,6 +1697,7 @@ document
 
     reader.readAsDataURL(file);
   });
+  }
 
 applySettings();
 function updateReportsSection() {
@@ -1627,4 +1811,286 @@ function showToast(message) {
             toast.remove();
         }, 400);
     }, 3000);
+}
+
+/* LIVE CLOCK */
+
+const liveTime = document.getElementById("liveTime");
+const liveDate = document.getElementById("liveDate");
+
+function updateClock() {
+
+    const now = new Date();
+
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+
+    liveTime.innerHTML = `${hours}:${minutes}:${seconds}`;
+
+    liveDate.innerHTML = now.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+/* CAPTURE PHOTO */
+
+captureBtn.addEventListener("click", () => {
+
+    const context = snapshotCanvas.getContext("2d");
+
+    snapshotCanvas.width = camera.videoWidth;
+    snapshotCanvas.height = camera.videoHeight;
+
+    context.drawImage(
+        camera,
+        0,
+        0,
+        snapshotCanvas.width,
+        snapshotCanvas.height
+    );
+
+    const imageData = snapshotCanvas.toDataURL("image/png");
+
+
+capturedPhoto.src = imageData;
+
+camera.style.display = "none";
+
+capturedPhoto.style.display = "block";
+
+    document.getElementById("usePhotoBtn").style.display = "inline-flex";
+
+    document.getElementById("resetPhotoBtn").style.display = "inline-flex";
+
+});
+
+document.getElementById("resetPhotoBtn").addEventListener("click", async () => {
+
+    capturedPhoto.src = "";
+
+    capturedPhoto.style.display = "none";
+    camera.style.display = "block";
+
+    document.getElementById("usePhotoBtn").style.display = "none";
+
+    document.getElementById("resetPhotoBtn").style.display = "none";
+
+});
+
+document.getElementById("usePhotoBtn").addEventListener("click", () => {
+
+    cameraModal.style.display = "none";
+
+});
+
+function printVisitorPass() {
+
+ const passElement =
+    document.querySelector(".print-pass-card");
+
+    if (!passElement) {
+        alert("Visitor pass not found");
+        return;
+    }
+
+    const printWindow =
+        window.open("", "", "width=900,height=700");
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Visitor Pass</title>
+
+            <style>
+
+    body{
+        font-family: Arial, sans-serif;
+        background:#f5f7fb;
+        padding:30px;
+    }
+
+.print-pass-card{
+    width:320px;
+    background:white;
+    border-radius:18px;
+    overflow:hidden;
+    border:1px solid #ddd;
+    box-shadow:0 8px 20px rgba(0,0,0,0.12);
+    font-family:Arial,sans-serif;
+}
+
+    .pass-header{
+    background:#0d2b6b;
+    color:white;
+    padding:14px;
+    text-align:center;
+}
+
+.pass-header strong{
+    font-size:14px;
+    display:block;
+    line-height:1.4;
+}
+
+.pass-header small{
+    font-size:11px;
+    opacity:0.9;
+}
+    .pass-logo{ display:flex; flex-direction:column; align-items:center; width:100%; }
+    .company-logo{ width:36px; height:36px; object-fit:contain; display:block; flex:0 0 36px; margin-bottom:4px; }
+    }
+
+    .pass-body{
+    padding:18px !important;
+    text-align:center !important;
+}
+
+.pass-info{
+    text-align:left !important;
+    font-size:13px !important;
+    line-height:1.8 !important;
+}
+
+.pass-info p{
+    margin:4px 0 !important;
+}
+
+.pass-footer{
+    border-top:1px solid #eee !important;
+    padding:14px !important;
+    text-align:center !important;
+}
+
+.pass-qr{
+    margin-top:10px !important;
+    display:flex !important;
+    justify-content:center !important;
+}
+
+    .pass-photo{
+        text-align:center;
+        margin-bottom:18px;
+        margin-right:12px;
+    }
+
+.pass-photo img{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid #ddd;
+    margin-bottom:14px;
+}
+
+    .pass-initials{
+        width:95px;
+        height:95px;
+        border-radius:50%;
+        background:#0f766e;
+        color:white;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:34px;
+        font-weight:700;
+        margin:auto;
+    }
+
+.pass-info{
+display:flex;
+flex-direction:column;
+gap:8px;
+padding:0 10px;
+flex:1;
+min-width:0;
+}
+
+    .pass-info h4{
+      margin:0;
+      font-size:16px;
+      color:#111827;
+    }
+
+    .pass-info dl{ margin:10px 0; }
+
+    /* Make Person To Meet and Check-in Time appear on single line */
+    .pass-info dl > div{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .pass-info dl dt{ margin:0; color:#6b7280; font-size:12px; white-space:nowrap; font-weight:700; }
+    .pass-info dl dd{ margin:0; font-weight:700; text-align:right; }
+
+    .name-label{ color:#6b7280; font-weight:700; margin-right:6px; text-transform:none; }
+
+    /* ID row styling — single line and matching font sizes */
+    .pass-info .id-row{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    .pass-info .id-row span, .pass-info dl dt{ color:#6b7280; font-size:12px; text-transform:none; }
+    .pass-info .id-row strong, .pass-info dl dd{ color:#111827; font-size:12px; font-weight:700; }
+
+    .pass-info span{
+        color:#6b7280;
+        font-size:12px;
+        font-weight:600;
+        text-transform:uppercase;
+    }
+
+    .pass-info strong{
+        color:#111827;
+        font-size:11px;
+    }
+
+.name-row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:4px;
+width:100%;
+}
+
+.name-label{
+flex-shrink:0;
+}
+
+.name-row .visitor-name{
+margin-left:auto;
+text-align:right;
+white-space:nowrap;
+font-size:10px !important;
+font-weight:700;
+}
+
+.pass-footer{
+border-top:1px solid #eee;
+padding:22px 20px;
+text-align:center;
+margin-top:18px;
+}
+
+ .pass-qr{
+    margin-top:10px;
+    display:flex;
+    justify-content:center;
+}
+
+</style>
+
+           </head>
+
+        <body>
+            ${passElement.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+
+    setTimeout(() => {
+        printWindow.focus();
+        printWindow.print();
+    }, 500);
 }

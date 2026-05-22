@@ -12,7 +12,38 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <div class="app-shell">
+
+<div class="particles">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+  <div id="loginPage" class="login-page">
+    <div class="login-card">
+        <h1>GateFlow</h1>
+        <p class="login-subtitle">Visitor Management System</p>
+
+        <input type="email" id="loginEmail" placeholder="Enter Email">
+        
+        <div class="password-wrapper">
+    <input type="password" id="loginPassword" placeholder="Enter Password">
+    <i class="fa-solid fa-eye" id="togglePassword"></i>
+</div>
+
+        <button id="loginBtn">Login</button>
+        <p class="forgot-password" id="forgotPassword">
+    Forgot Password?
+</p>
+
+        <p id="loginError" class="login-error"></p>
+    </div>
+</div>
+  <div class="app-layout" id="appLayout" style="display: none;">
     <!-- Sidebar navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -69,6 +100,10 @@
         </div>
 
         <div class="topbar-actions">
+          <div class="live-clock">
+    <div id="liveTime">00:00:00</div>
+    <div id="liveDate">21 May 2026</div>
+</div>
           <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
             <i class="fa-solid fa-moon"></i>
             <span>Dark</span>
@@ -79,10 +114,14 @@
           </button>
 
           <div class="profile-chip" aria-label="Current user">
-            <span>AD</span>
+            
             <div>
-              <strong>Admin Desk</strong>
-              <small>Security Team</small>
+              
+              <button id="logoutBtn" class="logout-btn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              Logout
+              </button>
+              
             </div>
           </div>
         </div>
@@ -170,6 +209,36 @@ SD GEOTESTING SOLUTIONS & CONSULTANTS PVT LTD
             <div>
               <span>Registration</span>
               <h3>Register Visitor</h3>
+              <button id="openCameraModal" class="primary-button">
+    📸 Capture Photo
+</button>
+
+<div id="cameraModal" class="camera-modal">
+    <div class="camera-modal-content">
+
+        <span id="closeCameraModal" class="close-modal">&times;</span>
+
+        <h2>Capture Visitor Photo</h2>
+
+        <video id="camera" autoplay playsinline></video>
+        <img id="capturedPhoto" style="display:none;" />
+
+        <canvas id="snapshotCanvas" style="display:none;"></canvas>
+
+              <button id="captureBtn" class="primary-button">
+            📸 Capture Photo
+            <button id="usePhotoBtn" class="primary-button">
+    ✅ OK
+</button>
+
+<button id="resetPhotoBtn" class="primary-button">
+    🔄 Reset
+</button>
+        </button>
+
+    </div>
+</div>
+            
             </div>
             <i class="fa-solid fa-user-plus"></i>
           </div>
@@ -510,9 +579,14 @@ SD GEOTESTING SOLUTIONS & CONSULTANTS PVT LTD
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="script.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="script.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>
